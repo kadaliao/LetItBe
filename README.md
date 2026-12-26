@@ -23,6 +23,8 @@ A lump of mud that lives in your phone. It will never be a wall, and it's fine w
 
 没有账号，没有上传，没有统计，没有打卡。
 
+在网页上也能先戳两下：<https://letitbe.liaoxingyi.com>
+
 ## 工程
 
 iOS 18+，Swift 6，SwiftUI。没有第三方依赖。
@@ -47,9 +49,10 @@ ios/
   LetItBeUITests/   界面测试、无障碍审计、巡屏截图
   Tools/            出图、裁字体、合成声音
   scripts/          打包上传
+web/                官网，纯静态，没有构建步骤
 ```
 
-泥是一段 Metal 着色器实时算出来的，不是图片也不是视频。App、分享图、图标和小组件素材用的是同一份代码；改了长相或配色，跑一遍 `ios/Tools/render-assets.sh`。
+泥是一段 Metal 着色器实时算出来的，不是图片也不是视频。App、分享图、图标和小组件素材用的是同一份代码；改了长相或配色，跑一遍 `ios/Tools/render-assets.sh`，再跑 `ios/Tools/port_shader.py` 更新官网上的那坨。
 
 ### 运行与测试
 
@@ -74,7 +77,13 @@ xcodebuild test -project LetItBeApp.xcodeproj -scheme LetItBeApp \
 
 ### 发版
 
-版本号只在 `project.yml` 里改（`MARKETING_VERSION`、`CURRENT_PROJECT_VERSION`），然后跑 `ios/scripts/release_appstore.sh`。
+版本号只在 `project.yml` 里改（`MARKETING_VERSION`、`CURRENT_PROJECT_VERSION`），然后跑 `ios/scripts/release_appstore.sh`。加 `--no-upload` 只打包不上传。
+
+签名和上传用 App Store Connect API key，Xcode 不用登录账号，需要三个环境变量：`APPSTORE_API_KEY_ID`、`APPSTORE_API_ISSUER_ID`、`APPSTORE_API_P8_PATH`。App Group 没法用 API key 登记，换了标识要去开发者网站手动建。
+
+### 官网
+
+`web/` 里的文件原样同步到服务器就行。本地看：`cd web && python3 -m http.server`。页面里的文字变了要重新跑 `ios/Tools/subset_fonts.py`，不然新字会缺。
 
 ## 字体
 

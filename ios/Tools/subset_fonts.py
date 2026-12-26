@@ -1,10 +1,10 @@
-"""从朱雀仿宋裁出 App 和小组件用的两份子集。
+"""从朱雀仿宋裁出 App、小组件和官网用的三份子集。
 
-    pip install fonttools
+    pip install fonttools brotli
     python3 ios/Tools/subset_fonts.py ZhuqueFangsong-Regular.ttf
 
 字体来源：https://github.com/TrionesType/zhuque （OFL 1.1，许可证在 Resources/Fonts/OFL.txt）。
-App 那份含全部 GB2312 汉字，用户自己写的句子也要显示；小组件内存紧，只留用得到的字。
+App 那份含全部 GB2312 汉字，用户自己写的句子也要显示；小组件内存紧，官网要加载快，只留用得到的字。
 新写的句子缺字时，单元测试 testBundledFontCoversEveryCharacter / testWidgetFontCoversItsLines 会报。
 """
 import json
@@ -16,6 +16,7 @@ from fontTools.ttLib import TTFont
 
 IOS = Path(__file__).resolve().parent.parent
 RESOURCES = IOS / "LetItBeApp/Resources"
+WEB = IOS.parent / "web"
 NAME = "Lump Fangsong"
 
 
@@ -38,10 +39,16 @@ def interface():
     return {ch for entry in strings.values() for ch in entry["localizations"]["zh-Hans"]["stringUnit"]["value"]}
 
 
+def website():
+    pages = [WEB / "index.html", WEB / "app.js", WEB / "lines.js", WEB / "privacy/index.html"]
+    return {ch for page in pages for ch in page.read_text() if ch.isprintable()}
+
+
 def make(source, wanted, output):
     options = subset.Options(hinting=False, name_IDs=["*"], name_languages=["*"], notdef_outline=True)
     options.layout_features = ["kern", "palt", "halt", "vert", "locl", "ccmp", "mark"]
     options.drop_tables += ["DSIG"]
+    options.flavor = "woff2" if output.suffix == ".woff2" else None
     font = subset.load_font(source, options)
     subsetter = subset.Subsetter(options)
     subsetter.populate(text="".join(wanted))
@@ -55,7 +62,7 @@ def make(source, wanted, output):
         elif record.nameID == 3:
             record.string = f"{NAME}, subset of Zhuque Fangsong"
     subset.save_font(font, str(output), options)
-    print(output.relative_to(IOS), len(TTFont(output).getGlyphOrder()), "glyphs", output.stat().st_size // 1024, "KB")
+    print(output.relative_to(IOS.parent), len(TTFont(output).getGlyphOrder()), "glyphs", output.stat().st_size // 1024, "KB")
 
 
 if __name__ == "__main__":
@@ -67,3 +74,4 @@ if __name__ == "__main__":
         sys.exit(f"原字体里也没有这些字：{''.join(missing)}")
     make(source, set(gb2312()) | used | punctuation, RESOURCES / "Fonts/LumpFangsong.ttf")
     make(source, characters("Lines.json") | interface() | punctuation, IOS / "LetItBeWidget/LumpFangsongWidget.ttf")
+    make(source, website() | punctuation, WEB / "assets/LumpFangsongWeb.woff2")

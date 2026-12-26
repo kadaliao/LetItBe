@@ -1,5 +1,7 @@
 # App Store Materials - English
 
+> Archived from the 1.0 launch. The copy now in use is in [app-store-en-clean.txt](app-store-en-clean.txt), and per-version notes are in `release-notes-*.md`.
+
 ## App Name
 **LetItBe**
 

@@ -1,6 +1,21 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# 用法：release_appstore.sh [--no-upload]
+# 签名和上传都用 App Store Connect API key，Xcode 不用登录账号：
+#   APPSTORE_API_KEY_ID / APPSTORE_API_ISSUER_ID / APPSTORE_API_P8_PATH
+UPLOAD=1
+[[ "${1:-}" == "--no-upload" ]] && UPLOAD=0
+
+AUTH=()
+if [[ -n "${APPSTORE_API_KEY_ID:-}" && -n "${APPSTORE_API_ISSUER_ID:-}" && -n "${APPSTORE_API_P8_PATH:-}" ]]; then
+  AUTH=(
+    -authenticationKeyPath "$APPSTORE_API_P8_PATH"
+    -authenticationKeyID "$APPSTORE_API_KEY_ID"
+    -authenticationKeyIssuerID "$APPSTORE_API_ISSUER_ID"
+  )
+fi
+
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PROJECT="$ROOT_DIR/ios/LetItBeApp/LetItBeApp.xcodeproj"
 SCHEME="LetItBeApp"
@@ -42,7 +57,7 @@ xcodebuild \
   -configuration Release \
   -destination 'generic/platform=iOS' \
   -archivePath "$ARCHIVE_PATH" \
-  -allowProvisioningUpdates \
+  -allowProvisioningUpdates ${AUTH[@]+"${AUTH[@]}"} \
   archive
 
 # 2.x 的正式包签名里漏了 App Group，小组件一直读不到 App 的状态。没有就别往下走。
@@ -58,7 +73,7 @@ xcodebuild \
   -archivePath "$ARCHIVE_PATH" \
   -exportPath "$EXPORT_PATH" \
   -exportOptionsPlist "$EXPORT_OPTIONS" \
-  -allowProvisioningUpdates
+  -allowProvisioningUpdates ${AUTH[@]+"${AUTH[@]}"}
 
 IPA_PATH=$(find "$EXPORT_PATH" -maxdepth 1 -name "*.ipa" | head -n 1)
 if [[ -z "$IPA_PATH" ]]; then
@@ -68,7 +83,9 @@ fi
 
 echo "IPA ready: $IPA_PATH"
 
-if [[ -n "${APPSTORE_API_KEY_ID:-}" && -n "${APPSTORE_API_ISSUER_ID:-}" && -n "${APPSTORE_API_P8_PATH:-}" ]]; then
+if [[ $UPLOAD == 0 ]]; then
+  echo "[3/3] Skipped upload (--no-upload)."
+elif [[ ${#AUTH[@]} -gt 0 ]]; then
   echo "[3/3] Uploading with App Store Connect API key..."
   xcrun altool --upload-app \
     --file "$IPA_PATH" \

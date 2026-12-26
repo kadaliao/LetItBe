@@ -1,98 +1,85 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hans" data-mood="tired">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Let It Be - Minimal Support</title>
-    <link rel="stylesheet" href="styles.css">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>摆烂心法</title>
+  <meta name="description" content="一坨烂泥躺在你手机里。它扶不上墙，也没打算上。撑不住的时候戳它一下，它还你一句不废的话。">
+  <meta name="theme-color" content="#a9b4db">
+  <meta name="apple-itunes-app" content="app-id=6758284053">
+  <meta property="og:title" content="摆烂心法 / Let It Be">
+  <meta property="og:description" content="撑不住的时候，戳它一下。">
+  <meta property="og:image" content="https://letitbe.liaoxingyi.com/assets/og.jpg">
+  <meta property="og:url" content="https://letitbe.liaoxingyi.com/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="/assets/icon.png">
+  <link rel="apple-touch-icon" href="/assets/icon.png">
+  <link rel="preload" href="/assets/LumpFangsongWeb.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <div class="logo" data-i18n="app_name">Let It Be</div>
-            <div class="controls">
-                <button id="themeToggle" class="icon-btn" aria-label="Toggle Theme">
-                    <!-- Sun Icon -->
-                    <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
-                    <!-- Moon Icon (hidden by default via CSS) -->
-                    <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
-                </button>
-                <button id="langToggle" class="lang-switch">中文</button>
-            </div>
-        </header>
+  <main>
+    <section class="room" id="room">
+      <canvas id="stage" aria-hidden="true"></canvas>
+      <img class="still" id="still" src="/assets/lump-tired.webp" alt="" width="640" height="400">
 
-        <section class="hero">
-            <div class="hero-content">
-                <h1 data-i18n="hero_title">Let It Be</h1>
-                <p data-i18n="hero_subtitle">A minimal iOS app that delivers short, low-pressure support cards for low-energy moments.</p>
-                <div class="cta-group">
-                    <a href="#" class="btn-download" data-i18n="cta_download">Download for iOS</a>
-                </div>
-            </div>
-            <div class="hero-image">
-                <div class="phone-frame">
-                    <!-- Image source will be set by JS -->
-                    <img id="hero-phone-img" src="" alt="Let It Be App Screen">
-                </div>
-            </div>
-        </section>
+      <header class="bar">
+        <a class="name" href="/" data-t="name">摆烂心法</a>
+        <div class="moods" role="group" aria-label="你现在是哪一种？" data-t-label="moods">
+          <button type="button" data-mood="tired" aria-pressed="true" data-t="tired">累</button>
+          <button type="button" data-mood="numb" aria-pressed="false" data-t="numb">麻</button>
+          <button type="button" data-mood="hide" aria-pressed="false" data-t="hide">躲</button>
+          <button type="button" data-mood="annoyed" aria-pressed="false" data-t="annoyed">烦</button>
+        </div>
+        <button type="button" class="language" id="language" lang="en">English</button>
+        <a class="get" href="https://apps.apple.com/app/id6758284053" data-t="get">下载</a>
+      </header>
 
-        <section class="features">
-            <div class="grid">
-                <div class="feature-card">
-                    <span class="card-icon">
-                        <!-- Battery Low -->
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="6" width="18" height="12" rx="2" ry="2"></rect><line x1="23" y1="13" x2="23" y2="11"></line><line x1="5" y1="10" x2="5" y2="14"></line></svg>
-                    </span>
-                    <h3 data-i18n="state_tired">Tired</h3>
-                    <p data-i18n="state_tired_desc">Low energy? Get gentle support.</p>
-                </div>
-                <div class="feature-card">
-                    <span class="card-icon">
-                        <!-- Numb / Circle -->
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="8" y1="15" x2="16" y2="15"></line><line x1="9" y1="9" x2="9.01" y2="9"></line><line x1="15" y1="9" x2="15.01" y2="9"></line></svg>
-                    </span>
-                    <h3 data-i18n="state_numb">Numb</h3>
-                    <p data-i18n="state_numb_desc">Feeling empty? Reconnect slowly.</p>
-                </div>
-                <div class="feature-card">
-                    <span class="card-icon">
-                        <!-- Hide / Eye Off -->
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-                    </span>
-                    <h3 data-i18n="state_hide">Hide</h3>
-                    <p data-i18n="state_hide_desc">Avoiding everything? That's okay.</p>
-                </div>
-                <div class="feature-card">
-                    <span class="card-icon">
-                        <!-- Annoyed / Cloud Lightning -->
-                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 16.9A5 5 0 0 0 18 7h-1.26a8 8 0 1 0-11.62 9"></path><polyline points="13 11 9 17 15 17 11 23"></polyline></svg>
-                    </span>
-                    <h3 data-i18n="state_annoyed">Annoyed</h3>
-                    <p data-i18n="state_annoyed_desc">Too much noise? Find peace.</p>
-                </div>
-            </div>
-        </section>
-        
-        <section class="stoploss-banner">
-             <div class="stoploss-content">
-                <span class="big-icon">
-                    <!-- Wind -->
-                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path></svg>
-                </span>
-                <h2 data-i18n="feature_stoploss">Stop Loss</h2>
-                <p data-i18n="feature_stoploss_desc">Simple breathing exercises and checklists to stop the downward spiral.</p>
-             </div>
-        </section>
+      <div class="words" id="words" aria-live="polite">
+        <h1 class="line">这是一坨烂泥。<br>它扶不上墙，<br>也没打算上。</h1>
+        <p class="aside">撑不住的时候戳它一下，它还你一句不废的话。</p>
+      </div>
 
-        <footer>
-            <p data-i18n="footer_copy">&copy; 2026 Let It Be. All rights reserved.</p>
-        </footer>
-    </div>
+      <button type="button" class="poke" id="poke" data-t="poke">戳它一下，换一句</button>
+    </section>
 
-    <script src="script.js"></script>
+    <section class="relief" aria-labelledby="relief-title">
+      <div class="relief-list">
+        <h2 id="relief-title" data-t="relief">戳完还是难受，<br>就缓一缓。</h2>
+        <div role="tablist" aria-labelledby="relief-title" aria-orientation="vertical">
+          <button type="button" role="tab" id="tab-breathe" aria-controls="screen" aria-selected="true" data-screen="breathe"><b data-t="breathe">喘口气</b><span data-t="breathe_note">三种节奏。泥跟着起伏，手机跟着轻轻震。</span></button>
+          <button type="button" role="tab" id="tab-toss" aria-controls="screen" aria-selected="false" tabindex="-1" data-screen="toss"><b data-t="toss">扔掉一件事</b><span data-t="toss_note">写下来，喂给它。不保存，不上传。</span></button>
+          <button type="button" role="tab" id="tab-sounds" aria-controls="screen" aria-selected="false" tabindex="-1" data-screen="sounds"><b data-t="sounds">开点声音</b><span data-t="sounds_note">雨、海、风扇。锁了屏也一直放。</span></button>
+          <button type="button" role="tab" id="tab-tiny" aria-controls="screen" aria-selected="false" tabindex="-1" data-screen="tiny"><b data-t="tiny">做件小事</b><span data-t="tiny_note">小到几乎不算事。不做也行。</span></button>
+          <button type="button" role="tab" id="tab-widget" aria-controls="screen" aria-selected="false" tabindex="-1" data-screen="widget"><b data-t="widget">放到桌面上</b><span data-t="widget_note">桌面上的泥也能戳，不用打开 App。</span></button>
+        </div>
+      </div>
+      <div class="screen" id="screen" role="tabpanel" aria-labelledby="tab-breathe">
+        <img id="shot" src="/assets/zh-breathe.webp" alt="" width="660" height="1434">
+      </div>
+    </section>
+
+    <section class="nothing">
+      <h2 data-t="nothing">没有账号。<br>没有上传。<br>没有统计。<br>没有打卡。</h2>
+      <p><span data-t="nothing_note">200 句话都装在 App 里，断网也能用。写给它的烦心事，吃掉就没了。</span> <a href="/privacy/" data-t="privacy">隐私说明</a></p>
+    </section>
+
+    <section class="end">
+      <h2 data-t="end">不急。<br>想起来了再装。</h2>
+      <a class="get big" href="https://apps.apple.com/app/id6758284053" data-t="get_store">去 App Store 下载</a>
+      <p data-t="requires">免费。需要 iPhone，iOS 18 或更新的系统。</p>
+    </section>
+  </main>
+
+  <footer>
+    <p data-t="care">这不是医疗工具，也替代不了心理咨询。如果低落持续了很久，请找真人聊聊。中国大陆可以打 12356，别的地方看 findahelpline.com。</p>
+    <nav>
+      <a href="/privacy/" data-t="privacy">隐私说明</a>
+      <a href="https://github.com/kadaliao/LetItBe/issues" data-t="feedback">反馈问题</a>
+      <a href="https://github.com/kadaliao/LetItBe" data-t="source">源代码</a>
+      <a href="https://github.com/TrionesType/zhuque" data-t="font">字体：朱雀仿宋</a>
+    </nav>
+  </footer>
 </body>
 </html>

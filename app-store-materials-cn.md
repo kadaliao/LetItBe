@@ -1,5 +1,7 @@
 # App Store 发布资料 - 中文版
 
+> 这是 1.0 首发时的资料，留作存档。商店里现在用的文案见 [app-store-cn-clean.txt](app-store-cn-clean.txt)，各版本更新说明见 `release-notes-*.md`。
+
 ## 应用名称
 **摆烂心法**
 
