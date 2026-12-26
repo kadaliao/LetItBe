@@ -1,81 +1,101 @@
 import SwiftUI
-import Combine
+import WidgetKit
 
 @main
 struct LetItBeApp: App {
-    @State private var content: ContentStore
-    @State private var favorites: FavoritesStore
-    @State private var appearance: AppearanceModel
-    @State private var now = Date()
-
-    private let minuteTick = Timer.publish(every: 60, on: .main, in: .common).autoconnect()
-
-    init() {
-        UITestSupport.configureIfNeeded()
-        _content = State(wrappedValue: ContentStore())
-        _favorites = State(wrappedValue: FavoritesStore())
-        _appearance = State(wrappedValue: AppearanceModel())
-    }
+    @State private var model = AppModel()
 
     var body: some Scene {
         WindowGroup {
             RootView()
-                .environment(content)
-                .environment(favorites)
-                .environment(appearance)
-                .preferredColorScheme(appearance.mode.colorScheme(at: now))
-                .onReceive(minuteTick) { date in
-                    // 「夜间降噪」模式跨过 22:00 / 05:00 时自动切换明暗
-                    now = date
-                }
+                .environment(model.stage)
+                .environment(model.deck)
+                .environment(model.keepsakes)
+                .environment(model.appearance)
+                .environment(model.breathing)
+                .environment(model.sound)
+                .environment(model.director)
         }
     }
 }
 
-struct RootView: View {
-    @Environment(ContentStore.self) private var content
+/// 各个对象在这里装配一次，之后都从环境里取。
+@MainActor
+struct AppModel {
+    let stage: Stage
+    let deck: LineDeck
+    let keepsakes: KeepsakeStore
+    let appearance: AppearanceModel
+    let breathing: BreathingSession
+    let sound: SoundPlayer
+    let director: LumpDirector
 
-    var body: some View {
-        ZStack {
-            if content.currentState == nil {
-                FirstRunView()
-                    .transition(.opacity)
-            } else {
-                MainCardView()
-                    .transition(.opacity)
-            }
-        }
-        .animation(.easeInOut(duration: Theme.transitionDuration), value: content.currentState == nil)
-        .onAppear {
-            content.restoreLastSession()
-        }
-        .onOpenURL { url in
-            guard url.scheme == "letitbe", url.host == "card" else { return }
-            let cardID = url.lastPathComponent
-            guard !cardID.isEmpty else { return }
-            content.show(cardID: cardID)
-        }
-        .onReceive(NotificationCenter.default.publisher(for: .letItBeDrawNewCard)) { _ in
-            // Siri「我想摆烂」：已在卡片页则直接换一张新的
-            if content.currentState != nil {
-                content.nextCard()
-            }
+    init() {
+        LaunchOptions.prepare()
+        SharedStore.adoptLocalData()
+        let keepsakes = KeepsakeStore()
+        keepsakes.migrateLegacyFavorites()
+        LegacyData.removeSessionLog()
+
+        let appearance = AppearanceModel()
+        let deck = LineDeck(ownLines: { keepsakes.ownLines(for: $0) })
+        deck.restore()
+        let breathing = BreathingSession()
+        let scene: Stage.Scene = deck.mood == nil ? .welcome : (LaunchOptions.scene ?? .home)
+        let isDark = appearance.mode.colorScheme() == .dark
+        let director = LumpDirector(mood: deck.mood ?? .tired, isDark: isDark)
+        director.breathSource = { [weak breathing] in breathing?.level() }
+        director.setLayout(Stage.layout(for: scene))
+        director.settle()
+
+        self.keepsakes = keepsakes
+        self.appearance = appearance
+        self.deck = deck
+        self.breathing = breathing
+        self.director = director
+        stage = Stage(scene: scene)
+        sound = SoundPlayer()
+        BreathingSession.clearLeftoverActivities()
+    }
+}
+
+/// 2.x 会把每次「修复」的时间和状态写进一个数据库，但从来没有任何地方用到它。
+/// 隐私页说我们不记录，那就真的不记录：升级时把它删掉。
+enum LegacyData {
+    static func removeSessionLog(in directory: URL = .documentsDirectory) {
+        for name in ["letitbe.sqlite", "letitbe.sqlite-wal", "letitbe.sqlite-shm", "letitbe.sqlite-journal"] {
+            try? FileManager.default.removeItem(at: directory.appending(path: name))
         }
     }
 }
 
-enum UITestSupport {
-    static func configureIfNeeded() {
-        let args = ProcessInfo.processInfo.arguments
-        guard args.contains("-ui-testing") else { return }
-        SharedDefaults.lastState = nil
-        SharedDefaults.favoriteCardIDs = []
-        UserDefaults.standard.removeObject(forKey: "appearance_mode")
-        UserDefaults.standard.removeObject(forKey: "swipe_hint_count")
-        if let index = args.firstIndex(of: "-ui-testing-state"),
-           args.indices.contains(index + 1),
-           let key = StateKey(rawValue: args[index + 1]) {
-            SharedDefaults.lastState = key
+/// 自动化测试与截图用的启动参数，正常启动时全部不生效。
+enum LaunchOptions {
+    private static let arguments = ProcessInfo.processInfo.arguments
+
+    static var isTesting: Bool { arguments.contains("-ui-testing") }
+
+    static func value(_ name: String) -> String? {
+        guard isTesting, let index = arguments.firstIndex(of: name), arguments.indices.contains(index + 1) else { return nil }
+        return arguments[index + 1]
+    }
+
+    static var scene: Stage.Scene? { value("-ui-testing-scene").flatMap(Stage.Scene.init(rawValue:)) }
+    static var line: String? { value("-ui-testing-line") }
+
+    @MainActor
+    static func prepare() {
+        guard isTesting else { return }
+        SharedStore.mood = value("-ui-testing-state").flatMap(Mood.init(rawValue:))
+        guard !arguments.contains("-ui-testing-keep-data") else { return }
+        SharedStore.legacyFavoriteIDs = []
+        for key in ["last_state_key", "favorite_card_ids"] { UserDefaults.standard.removeObject(forKey: key) }
+        _ = SharedStore.takeRoute()
+        try? FileManager.default.removeItem(at: KeepsakeStore.defaultURL)
+        for key in ["appearance_mode", "poke_count", "hold_count", "seen_line_ids", "favorites_migrated_v3", "share_format", "share_code"] {
+            UserDefaults.standard.removeObject(forKey: key)
         }
+        if let mode = value("-ui-testing-appearance") { UserDefaults.standard.set(mode, forKey: "appearance_mode") }
+        if let pokes = value("-ui-testing-pokes").flatMap(Int.init) { UserDefaults.standard.set(pokes, forKey: "poke_count") }
     }
 }

@@ -5,7 +5,9 @@ ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 PROJECT="$ROOT_DIR/ios/LetItBeApp/LetItBeApp.xcodeproj"
 SCHEME="LetItBeApp"
 BUILD_DIR="$ROOT_DIR/ios/build"
-VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$ROOT_DIR/ios/LetItBeApp/Info.plist")"
+# 版本号只写在 project.yml 里，App 和小组件共用，不会再对不上
+VERSION="$(sed -n 's/^ *MARKETING_VERSION: *"\(.*\)"/\1/p' "$ROOT_DIR/ios/LetItBeApp/project.yml")"
+[[ -n "$VERSION" ]] || { echo "MARKETING_VERSION not found in project.yml" >&2; exit 1; }
 ARCHIVE_PATH="$BUILD_DIR/LetItBeApp-$VERSION.xcarchive"
 EXPORT_PATH="$BUILD_DIR/export-appstore"
 EXPORT_OPTIONS="$BUILD_DIR/ExportOptions-AppStore.plist"
@@ -40,7 +42,14 @@ xcodebuild \
   -configuration Release \
   -destination 'generic/platform=iOS' \
   -archivePath "$ARCHIVE_PATH" \
+  -allowProvisioningUpdates \
   archive
+
+# 2.x 的正式包签名里漏了 App Group，小组件一直读不到 App 的状态。没有就别往下走。
+if ! codesign -d --entitlements - "$ARCHIVE_PATH/Products/Applications/LetItBeApp.app" 2>/dev/null | grep -aq "group.com.letitbe.app"; then
+  echo "Archive is missing the App Group entitlement (group.com.letitbe.app)." >&2
+  exit 1
+fi
 
 echo "[2/3] Exporting ipa..."
 rm -rf "$EXPORT_PATH"
@@ -48,7 +57,8 @@ xcodebuild \
   -exportArchive \
   -archivePath "$ARCHIVE_PATH" \
   -exportPath "$EXPORT_PATH" \
-  -exportOptionsPlist "$EXPORT_OPTIONS"
+  -exportOptionsPlist "$EXPORT_OPTIONS" \
+  -allowProvisioningUpdates
 
 IPA_PATH=$(find "$EXPORT_PATH" -maxdepth 1 -name "*.ipa" | head -n 1)
 if [[ -z "$IPA_PATH" ]]; then

@@ -1,86 +1,81 @@
-# LetItBe
+# 摆烂心法 / Let It Be
 
-A minimal iOS app that delivers short, low-pressure support cards for low-energy moments, with optional "repair" actions. v2.0: open straight to a card.
+一坨烂泥躺在你手机里。它扶不上墙，也没打算上。撑不住的时候戳它一下，它还你一句不废的话。
 
-一个极简 iOS 应用，在低能量时提供轻量支持卡片，并包含可选的"修复"动作。v2.0 起：打开即卡片。
+A lump of mud that lives in your phone. It will never be a wall, and it's fine with that. Poke it on a bad day and it gives you one honest line.
 
-## Features
+<p>
+  <img src="docs-assets/home-tired.png" width="200" alt="累">
+  <img src="docs-assets/home-numb.png" width="200" alt="麻">
+  <img src="docs-assets/home-hide.png" width="200" alt="躲">
+  <img src="docs-assets/home-annoyed.png" width="200" alt="烦">
+</p>
 
-- Opens straight to a card (remembers your last mood state); light state switcher on top.
-- Swipe left/right for another card, with transitions and haptics.
-- Bookmark lines you want to keep ("Saved lines").
-- Guided repair actions: breathing (1/2/5 min, haptic rhythm) and a tiny checklist.
-- Home & Lock Screen widget: one quiet line per time block, deep links back into the app.
-- Appearance follows the system (manual override available); Dynamic Type support.
-- Local-first data, offline-friendly, no accounts, no analytics.
+## 它会什么
 
-## 功能
+- **戳一下，换一句。** 旧句子一个字一个字掉进泥里被吃掉，新的一句浮上来。200 句手写短句，中英各一份，深夜、周一、周日晚上会遇到应景的那几句。
+- **按住不放，一起呼吸。** 泥跟着起伏，手机跟着轻轻震动。松手就停。
+- **四种状态，四种躺法。** 累的摊平，麻的发呆，躲的裹着被子，烦的坐立不安。
+- **缓一缓。** 三种呼吸节奏；把烦心事写下来喂给它（不保存、不上传）；雨、海、风扇、低鸣四种声音，锁屏也能放；一件小到几乎不算事的小事。
+- **捡回来的。** 收藏句子，或者写一句给以后的自己，它会混在别的句子里出现。
+- **桌面、锁屏、控制中心、灵动岛、Siri。** 桌面上的泥也能戳，不用打开 App。
+- **写下的内容像是在求救时，** 会先递上当地的心理援助热线，而不是一口吃掉。
 
-- 打开即卡片（记住上次状态），顶部轻量切换 累 / 麻 / 躲 / 烦。
-- 左右滑动换一条，带动效与触觉反馈。
-- 收藏「捡回来」：书签留住不想弄丢的句子。
-- 修复动作：呼吸（1/2/5 分钟，触觉节奏）与极简小清单。
-- 桌面 / 锁屏小组件「每日一句」，可深链回对应卡片。
-- 外观跟随系统（可手动指定），支持动态字体。
-- 本地优先、离线可用、无账号、无统计。
+没有账号，没有上传，没有统计，没有打卡。
 
-## Tech Stack
+## 工程
 
-- Swift 5.9, iOS 17+
-- SwiftUI with `@Observable`
-- WidgetKit (LetItBeWidget extension), App Group shared defaults
-- SQLite (repair session records)
-
-## Project Structure / 项目结构
+iOS 18+，Swift 6，SwiftUI。没有第三方依赖。
 
 ```
 ios/
-  LetItBeApp/               # App sources, resources, and Xcode project / 应用源码与工程
-    App/                    # Entry, root routing, UI-test hooks
-    Views/                  # MainCardView, FirstRunView, RepairView, Favorites, About...
-    ViewModels/             # ContentStore (card deck), FavoritesStore, StopLossViewModel
-    Models/                 # Card, MoodState, ContentPayload, StopLossSession
-    Services/               # ContentRepository, ShareImageService, StopLoss*
-    Shared/                 # App Group defaults shared with the widget
-    Persistence/            # SQLiteStore
-  LetItBeWidget/            # WidgetKit extension（每日一句）
-  LetItBeTests/             # Unit tests / 单元测试
-  LetItBeUITests/           # UI tests / UI 测试
+  LetItBeApp/
+    project.yml     工程定义，改了目录或 target 之后跑 xcodegen generate
+    App/            入口、路由、升级迁移
+    Core/           App 与小组件共用：状态、配色、句子、共享存储
+    Lump/           那坨泥：着色器、物理、渲染、触摸
+    Home/           首页、掉进泥里的字、抽句子
+    Relief/         缓一缓：呼吸、扔掉、声音、小事
+    Keepsakes/      收藏与自己写的句子
+    Share/          分享图
+    Settings/       设置与关于
+    Intents/        Siri、快捷指令、控制中心
+    Support/        触感、控件样式、外观、热线
+    Resources/      句子、文案、字体、声音
+  LetItBeWidget/    小组件、控制中心按钮、实时活动
+  LetItBeTests/     单元测试
+  LetItBeUITests/   界面测试、无障碍审计、巡屏截图
+  Tools/            出图、裁字体、合成声音
+  scripts/          打包上传
 ```
 
-## Getting Started
+泥是一段 Metal 着色器实时算出来的，不是图片也不是视频。App、分享图、图标和小组件素材用的是同一份代码；改了长相或配色，跑一遍 `ios/Tools/render-assets.sh`。
 
-1. Open `ios/LetItBeApp/LetItBeApp.xcodeproj` in Xcode (15+ / iOS 17 SDK).
-2. Select the `LetItBeApp` scheme.
-3. Run on a simulator or device.
+### 运行与测试
 
-The Xcode project is generated from `ios/LetItBeApp/project.yml` — after changing file layout or targets, run `xcodegen generate` in `ios/LetItBeApp/`.
-
-工程由 `project.yml` 生成——调整文件结构或 target 后，在 `ios/LetItBeApp/` 下运行 `xcodegen generate`。
-
-## Tests
-
-- Run all tests in Xcode: Product -> Test.
-- Unit tests: `LetItBeTests`（内容仓库、卡组轮换、收藏、修复会话）
-- UI tests: `LetItBeUITests`（首启动线、直达卡片、换卡/滑动、修复、收藏、菜单）
-
-CLI:
+第一次编译前需要 Metal 工具链：`xcodebuild -downloadComponent MetalToolchain`。
 
 ```bash
 cd ios/LetItBeApp
+xcodegen generate
 xcodebuild test -project LetItBeApp.xcodeproj -scheme LetItBeApp \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro'
 ```
 
-## Content and Localization / 内容与本地化
+`ScreenTour` 会把主要画面拍一遍附在测试结果里，改界面先看它。
 
-- Content / 内容文件:
-  - `ios/LetItBeApp/Resources/zh-Hans.lproj/content.json`（800 张）
-  - `ios/LetItBeApp/Resources/en.lproj/content.json`（120 张）
-- Strings / 文案:
-  - `ios/LetItBeApp/Resources/zh-Hans.lproj/Localizable.strings`
-  - `ios/LetItBeApp/Resources/en.lproj/Localizable.strings`
+### 改句子
 
-## Widget
+- `Resources/Lines.json`：每条有中英两份正文和一句小声补充，`when` 是应景标签（`lateNight`、`monday` 等）。
+- `Resources/Archive.json`：2.x 的旧卡片，只为已经收藏过它们的人保留，不再抽到。
+- `Resources/Localizable.xcstrings`：界面文案。
 
-Long-press the Home Screen → add widget → Let It Be. Lock Screen rectangular widget is also supported. The widget rotates one line per 4-hour block, preferring your last selected state; tapping deep-links to that card via `letitbe://card/<id>`.
+写法：不下命令，不承诺会变好，不和别人比，不制造内疚。测试会挡住明显越线的词。用到新的汉字时测试会报缺字，按 `Tools/subset_fonts.py` 开头的说明重新裁字体。
+
+### 发版
+
+版本号只在 `project.yml` 里改（`MARKETING_VERSION`、`CURRENT_PROJECT_VERSION`），然后跑 `ios/scripts/release_appstore.sh`。
+
+## 字体
+
+正文字体是[朱雀仿宋](https://github.com/TrionesType/zhuque)的子集，按 SIL Open Font License 1.1 使用，许可证在 `ios/LetItBeApp/Resources/Fonts/OFL.txt`。

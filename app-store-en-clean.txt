@@ -4,61 +4,54 @@
 LetItBe
 
 【Subtitle】(30 characters max)
-Low-energy support cards
+Poke the mud on bad days
 
 【Promotional Text】(170 characters max)
-Short, judgment-free support when you're running on empty. No pressure, no guilt—just gentle words for tough moments.
+A lump of mud lives in your phone. It will never be a wall, and it's fine with that. Poke it on a bad day and it gives you one honest line.
 
 【Description】(Copy directly to App Store Connect)
 
-For those low-energy moments when you need support without pressure.
+This is a lump of mud. It will never be a wall. It's fine with that.
 
-LetItBe offers short, carefully crafted support cards for when you're exhausted, overwhelmed, or just running on empty. No motivational speeches, no guilt trips, just honest, gentle words that meet you where you are.
+Open it when you can't hold things up. You get one line. It won't push you, guilt you, or cheer at you.
 
-Core Features:
-Four mood states with curated content
-Opens straight to a card, swipe for another
-Optional repair actions (breathing, simple checklists)
-Home and Lock Screen widget with one quiet line a day
-Siri and Shortcuts: say "let me be" for a fresh card
-Bookmark lines you want to keep
-Completely offline and privacy-first
+Poke it for another.
+The old line falls in, letter by letter, and gets eaten.
 
-Perfect for:
-Late nights when energy is low
-Moments of self-doubt or inner noise
-When you know you should rest but can't
-Times when typical positive thinking feels empty
+Press and hold to breathe together.
+It rises and falls, and your phone hums along. Let go to stop.
 
-What LetItBe is NOT:
-Not a therapy replacement
-Not a productivity tool
-Not about goals or self-improvement
-No tracking, no social features, no pressure
+Tired, Numb, Hiding, Annoyed: four moods, four ways to lie down.
+200 lines, with a few that only turn up late at night, on Mondays, or on Sunday evenings.
 
-Privacy:
-All data stays on your device
-No account required
-No usage tracking or analytics
-No data collection
+Take a minute:
+Three breathing rhythms, including one for bedtime
+Write down a worry and feed it to the mud. Never saved, never sent
+Rain, sea, a fan. They keep playing when the screen is off
+One thing so small it barely counts. Not doing it is also fine
 
-This is an app that respects your limits. It won't push you to be better, it just offers a buffer when things feel too hard.
+Keep the lines you don't want to lose.
+Or write one for later-you. One day it will turn up.
+
+It can also lie on your Home Screen, Lock Screen and in Control Center. You can poke it there too, without opening the app.
+
+No accounts, no uploads, no analytics, no streaks.
+
+This isn't a medical tool and can't replace therapy. If the low has lasted a long time, please talk to a real person. The app has a helpline for where you are.
 
 【Keywords】(100 characters max, comma-separated)
 mental health,self-care,anxiety,stress relief,burnout,emotional support,mindfulness,wellbeing,calm
 
-【What's New】(Version 2.0)
-A major redesign. The goal: you're caught the moment you open it.
-Opens straight to a card, remembering your last state
-One-tap state switcher: Tired / Numb / Hide / Annoyed
-Swipe left or right for another card, with haptics
-Bookmark lines you don't want to lose
-Breathing in 1 / 2 / 5 minutes, with a live countdown on the Lock Screen
-Home and Lock Screen widget: one quiet line a day
-Siri and Shortcuts: say "let me be" for a fresh card
-Share a card via the share sheet or save it to Photos
-Appearance follows the system, with manual override
-Still local-first: no accounts, no uploads, no analytics
+【What's New】(Version 3.0)
+Rebuilt from the ground up.
+There's a lump of mud living in here now. Poke it for a new line; the old one falls in and gets eaten.
+Press and hold to breathe together.
+Every line rewritten, 200 in all. Late nights and Mondays get their own.
+A new "Take a minute": three breathing rhythms, a worry you can feed to the mud, rain, sea and fan sounds, and one very small thing.
+Write a line for later-you.
+The Home Screen widget can be poked too. New large widget and Control Center buttons.
+Everything you saved before is still here.
+Still no accounts, no uploads, no analytics.
 
 === Notes ===
 
@@ -73,7 +66,7 @@ Still local-first: no accounts, no uploads, no analytics
 Copy-paste to App Store Connect in this order:
 
 1. App Name: LetItBe
-2. Subtitle: Low-energy support cards
+2. Subtitle: Poke the mud on bad days
 3. Promotional Text: [Copy from above]
 4. Description: [Copy plain text version without markers]
 5. Keywords: mental health,self-care,anxiety,stress relief,burnout,emotional support,mindfulness,wellbeing,calm
